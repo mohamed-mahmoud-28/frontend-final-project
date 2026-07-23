@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favorites | RetailStore</title>
+  <meta name="description" content="View and manage your favorite products at RetailStore.">
+  <link rel="canonical" href="https://retailstore.com/favorites.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>tailwind.config = { darkMode: "class", theme: { extend: { colors: { primary: "#137fec", "background-light": "#f6f7f8", "background-dark": "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } } };</script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="flex flex-col min-h-screen">
+    <div id="site-header"></div>
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+      <h1 class="text-3xl font-bold mb-2">My Favorites</h1>
+      <p id="fav-count" class="text-gray-500 mb-8"></p>
+      <div id="favorites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </main>
+    <div id="site-footer"></div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      injectSeo('favorites');
+      initLayout('home');
+
+      var products = getFavoriteProducts();
+      document.getElementById('fav-count').textContent = products.length + ' saved product' + (products.length !== 1 ? 's' : '');
+
+      var grid = document.getElementById('favorites-grid');
+      if (products.length === 0) {
+        grid.innerHTML = renderEmptyProducts('No favorites yet. Heart products to save them here.');
+      } else {
+        grid.innerHTML = products.map(renderProductCard).join('');
+        bindProductActions(grid);
+      }
+    });
+  </script>
+</body>
+
+</html>

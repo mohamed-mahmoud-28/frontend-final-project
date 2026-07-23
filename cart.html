@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart | RetailStore</title>
+  <meta name="description" content="Review items in your shopping cart at RetailStore.">
+  <link rel="canonical" href="https://retailstore.com/cart.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>tailwind.config = { darkMode: "class", theme: { extend: { colors: { primary: "#137fec", "background-light": "#f6f7f8", "background-dark": "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } } };</script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="flex flex-col min-h-screen">
+    <div id="site-header"></div>
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+      <nav aria-label="Breadcrumb" class="flex mb-6 text-sm text-slate-500">
+        <a href="index.html" class="hover:text-primary">Home</a>
+        <span class="material-symbols-outlined text-xs mx-2">chevron_right</span>
+        <span class="font-medium text-slate-900 dark:text-white">Shopping Cart</span>
+      </nav>
+      <h1 class="text-3xl font-bold mb-2">Shopping Cart</h1>
+      <p id="cart-count-text" class="text-slate-500 mb-6"></p>
+      <div class="flex flex-col lg:flex-row gap-8">
+        <div class="flex-1" id="cart-items"></div>
+        <aside class="w-full lg:w-80 shrink-0">
+          <div
+            class="bg-white dark:bg-[#1a242f] rounded-xl p-6 border border-slate-200 dark:border-slate-800 sticky top-24">
+            <h2 class="font-bold text-lg mb-4">Order Summary</h2>
+            <div class="flex justify-between mb-2 text-sm"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+            <div class="flex justify-between mb-2 text-sm"><span>Shipping</span><span id="shipping">Free</span></div>
+            <div
+              class="border-t border-slate-200 dark:border-slate-700 my-4 pt-4 flex justify-between font-bold text-lg">
+              <span>Total</span><span id="total" class="text-primary">$0.00</span>
+            </div>
+            <button id="checkout-btn"
+              class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-50"
+              disabled>Proceed to Checkout</button>
+            <a href="products.html" class="block text-center text-sm text-primary mt-4 hover:underline">Continue
+              Shopping</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      injectSeo('cart');
+      initLayout('home');
+
+      function renderCart() {
+        var cart = getCart();
+        var container = document.getElementById('cart-items');
+        var count = getCartCount();
+
+        document.getElementById('cart-count-text').textContent = count + ' item' + (count !== 1 ? 's' : '') + ' in your cart';
+        document.getElementById('checkout-btn').disabled = cart.length === 0;
+
+        if (cart.length === 0) {
+          container.innerHTML = '<div class="text-center py-16 bg-white dark:bg-[#1a242f] rounded-xl border border-slate-200 dark:border-slate-800">' +
+            '<span class="material-symbols-outlined text-6xl text-gray-300 mb-4">shopping_cart</span>' +
+            '<h2 class="text-xl font-bold mb-2">Your cart is empty</h2>' +
+            '<p class="text-gray-500 mb-6">Add some products to get started.</p>' +
+            '<a href="products.html" class="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary/90">Browse Products</a></div>';
+          document.getElementById('subtotal').textContent = '$0.00';
+          document.getElementById('total').textContent = '$0.00';
+          return;
+        }
+
+        var html = '';
+        cart.forEach(function (item) {
+          var product = getProductById(item.productId);
+          if (!product) return;
+
+          var imageSrc = getProductImage(product);
+
+          html += '<div class="bg-white dark:bg-[#1a242f] rounded-xl p-4 mb-4 border border-slate-200 dark:border-slate-800 flex gap-4">' +
+            '<a href="product-details.html?id=' + product.id + '" class="shrink-0">' +
+            '<img src="' + imageSrc + '" alt="' + escapeHtml(product.name) + '" class="size-20 sm:size-24 object-cover rounded-lg" loading="lazy"></a>' +
+            '<div class="flex-1 min-w-0">' +
+            '<a href="product-details.html?id=' + product.id + '" class="font-semibold hover:text-primary line-clamp-1">' + escapeHtml(product.name) + '</a>' +
+            '<p class="text-sm text-gray-500 mt-1">' + formatPrice(product.price) + ' each</p>' +
+            '<div class="flex items-center gap-3 mt-3">' +
+            '<label class="sr-only">Quantity for ' + escapeHtml(product.name) + '</label>' +
+            '<input type="number" min="1" max="' + product.stock + '" value="' + item.quantity + '" data-id="' + product.id + '" class="qty-input w-16 rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm text-center">' +
+            '<button class="remove-btn text-sm text-red-500 hover:underline" data-id="' + product.id + '">Remove</button>' +
+            '</div></div>' +
+            '<p class="font-bold text-primary shrink-0">' + formatPrice(product.price * item.quantity) + '</p></div>';
+        });
+
+        container.innerHTML = html + '<button id="clear-cart-btn" class="text-sm text-red-500 hover:underline flex items-center gap-1"><span class="material-symbols-outlined text-sm">delete</span> Clear Cart</button>';
+
+        var total = getCartTotal();
+        document.getElementById('subtotal').textContent = formatPrice(total);
+        document.getElementById('total').textContent = formatPrice(total);
+
+        container.querySelectorAll('.qty-input').forEach(function (input) {
+          input.addEventListener('change', function () {
+            updateCartQuantity(input.dataset.id, input.value);
+            renderCart();
+          });
+        });
+
+        container.querySelectorAll('.remove-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            removeFromCart(btn.dataset.id);
+            renderCart();
+          });
+        });
+
+        var clearBtn = document.getElementById('clear-cart-btn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            clearCart();
+            renderCart();
+          });
+        }
+      }
+
+      document.getElementById('checkout-btn').addEventListener('click', function () {
+        if (!isLoggedIn()) {
+          showToast('Please login to checkout.', 'warning');
+          setTimeout(function () { window.location.href = 'login.html?redirect=cart.html'; }, 1000);
+          return;
+        }
+
+        var result = checkout(getCurrentUser().id);
+        if (result.success) {
+          showToast(result.message, 'success');
+          renderCart();
+          setTimeout(function () { window.location.href = 'profile.html'; }, 1000);
+        } else {
+          showToast(result.message, 'error');
+        }
+      });
+
+      renderCart();
+    });
+  </script>
+</body>
+
+</html>

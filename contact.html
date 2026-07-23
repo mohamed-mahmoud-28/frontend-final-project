@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | RetailStore</title>
+  <meta name="description"
+    content="Get in touch with RetailStore. We are here to help with orders, returns, and questions.">
+  <link rel="canonical" href="https://retailstore.com/contact.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>tailwind.config = { darkMode: "class", theme: { extend: { colors: { primary: "#137fec", "background-light": "#f6f7f8", "background-dark": "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } } };</script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="flex flex-col min-h-screen">
+    <div id="site-header"></div>
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+      <h1 class="text-4xl font-bold mb-2">Contact Us</h1>
+      <p class="text-gray-500 mb-10">Have a question? We'd love to hear from you.</p>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <form id="contact-form"
+          class="bg-white dark:bg-[#1a242f] rounded-xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 space-y-5"
+          novalidate>
+          <div>
+            <label for="contact-name" class="block text-sm font-medium mb-1.5">Full Name</label>
+            <input type="text" id="contact-name" required
+              class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800" placeholder="John Doe">
+          </div>
+          <div>
+            <label for="contact-email" class="block text-sm font-medium mb-1.5">Email</label>
+            <input type="email" id="contact-email" required
+              class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800"
+              placeholder="john@example.com">
+          </div>
+          <div>
+            <label for="contact-subject" class="block text-sm font-medium mb-1.5">Subject</label>
+            <input type="text" id="contact-subject" required
+              class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800"
+              placeholder="How can we help?">
+          </div>
+          <div>
+            <label for="contact-message" class="block text-sm font-medium mb-1.5">Message</label>
+            <textarea id="contact-message" rows="5" required
+              class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800"
+              placeholder="Your message..."></textarea>
+          </div>
+          <button type="submit"
+            class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors">Send
+            Message</button>
+        </form>
+        <div class="space-y-6">
+          <div
+            class="bg-white dark:bg-[#1a242f] rounded-xl p-6 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+            <span class="material-symbols-outlined text-primary text-2xl">mail</span>
+            <div>
+              <h2 class="font-bold mb-1">Email</h2>
+              <p id="contact-info-email" class="text-gray-500"></p>
+            </div>
+          </div>
+          <div
+            class="bg-white dark:bg-[#1a242f] rounded-xl p-6 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+            <span class="material-symbols-outlined text-primary text-2xl">call</span>
+            <div>
+              <h2 class="font-bold mb-1">Phone</h2>
+              <p id="contact-info-phone" class="text-gray-500"></p>
+            </div>
+          </div>
+          <div
+            class="bg-white dark:bg-[#1a242f] rounded-xl p-6 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+            <span class="material-symbols-outlined text-primary text-2xl">location_on</span>
+            <div>
+              <h2 class="font-bold mb-1">Address</h2>
+              <p id="contact-info-address" class="text-gray-500"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      injectSeo('contact');
+      injectWebPageSchema('Contact Us', 'Contact RetailStore for support.');
+      initLayout('contact');
+
+      document.getElementById('contact-info-email').textContent = SITE.email;
+      document.getElementById('contact-info-phone').textContent = SITE.phone;
+      document.getElementById('contact-info-address').textContent = SITE.address;
+
+      var user = getCurrentUser();
+      if (user) {
+        document.getElementById('contact-name').value = user.name;
+        document.getElementById('contact-email').value = user.email;
+      }
+
+      document.getElementById('contact-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('contact-name').value.trim();
+        var email = document.getElementById('contact-email').value.trim();
+        var subject = document.getElementById('contact-subject').value.trim();
+        var message = document.getElementById('contact-message').value.trim();
+
+        if (!name || !email || !subject || !message) {
+          showToast('Please fill in all fields.', 'error');
+          return;
+        }
+        if (!validateEmail(email)) {
+          showToast('Please enter a valid email.', 'error');
+          return;
+        }
+
+        var messages = getMessages();
+        messages.push({
+          id: generateId(),
+          name: name,
+          email: email,
+          subject: subject,
+          message: message,
+          createdAt: new Date().toISOString(),
+          read: false
+        });
+        saveMessages(messages);
+        showToast('Message sent successfully!', 'success');
+        e.target.reset();
+        if (user) {
+          document.getElementById('contact-name').value = user.name;
+          document.getElementById('contact-email').value = user.email;
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

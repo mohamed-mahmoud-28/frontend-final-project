@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetailStore | Modern E-commerce</title>
+  <meta name="description"
+    content="Shop the latest electronics, fashion, home decor, beauty, and sports products at RetailStore.">
+  <meta name="keywords" content="online shopping, ecommerce, electronics, fashion">
+  <link rel="canonical" href="https://retailstore.com/">
+  <meta property="og:title" content="RetailStore | Modern E-commerce Store">
+  <meta property="og:description" content="Shop the latest products at RetailStore.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://retailstore.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#137fec",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922"
+          },
+          fontFamily: { display: ["Inter", "sans-serif"] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-[#111418] dark:text-gray-100">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="flex flex-col min-h-screen">
+    <div id="site-header"></div>
+    <main id="main-content" class="flex-grow">
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="relative rounded-xl overflow-hidden bg-gray-900 aspect-[21/9] min-h-[280px] flex items-center">
+          <div class="absolute inset-0 bg-cover bg-center opacity-70"
+            style="background-image:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1400&h=600&fit=crop')"
+            role="img" aria-label="Modern retail store interior"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent"></div>
+          <div class="relative z-10 px-6 sm:px-16 max-w-2xl">
+            <span
+              class="inline-block px-3 py-1 bg-primary rounded text-white text-xs font-bold uppercase tracking-widest mb-4">Welcome</span>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-4">New Season,<br>New
+              Style</h1>
+            <p class="text-base sm:text-lg text-gray-300 mb-8 max-w-md">Discover premium products across electronics,
+              fashion, home, beauty, and sports.</p>
+            <a href="products.html"
+              class="inline-block bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-lg transition-transform hover:scale-105">Shop
+              Now</a>
+          </div>
+        </div>
+      </section>
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-labelledby="categories-heading">
+        <div class="flex items-end justify-between mb-8">
+          <div>
+            <h2 id="categories-heading" class="text-2xl font-bold">Featured Categories</h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Explore our most popular collections</p>
+          </div>
+          <a href="products.html" class="text-primary font-semibold text-sm hover:underline">View All</a>
+        </div>
+        <div id="categories-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6"></div>
+      </section>
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-white dark:bg-[#1a242f] rounded-3xl mb-12"
+        aria-labelledby="trending-heading">
+        <div class="flex items-center justify-between mb-8">
+          <h2 id="trending-heading" class="text-2xl font-bold">Trending Products</h2>
+          <a href="products.html" class="text-primary font-semibold text-sm hover:underline">See All</a>
+        </div>
+        <div id="trending-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+      </section>
+    </main>
+    <section class="border-y border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1a242f]"
+      aria-label="Trust signals">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="flex items-center gap-4">
+            <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary"><span
+                class="material-symbols-outlined text-3xl">local_shipping</span></div>
+            <div>
+              <h3 class="font-bold">Free Shipping</h3>
+              <p class="text-sm text-gray-500">On all orders over $100</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary"><span
+                class="material-symbols-outlined text-3xl">support_agent</span></div>
+            <div>
+              <h3 class="font-bold">24/7 Support</h3>
+              <p class="text-sm text-gray-500">Dedicated assistance anytime</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary"><span
+                class="material-symbols-outlined text-3xl">verified_user</span></div>
+            <div>
+              <h3 class="font-bold">Secure Payments</h3>
+              <p class="text-sm text-gray-500">100% secure checkout</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="site-footer"></div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    /* ===========================
+       Home Page
+       Loads category cards and trending products
+    =========================== */
+
+    document.addEventListener('DOMContentLoaded', function () {
+      injectSeo('home');
+      injectOrganizationSchema();
+      injectWebPageSchema('RetailStore Home', 'Modern e-commerce store for electronics, fashion, and more.');
+      initLayout('home');
+
+      var categoriesGrid = document.getElementById('categories-grid');
+      CATEGORIES.forEach(function (cat) {
+        var link = document.createElement('a');
+        link.href = 'products.html?category=' + encodeURIComponent(cat);
+        link.className = 'group relative aspect-square rounded-xl overflow-hidden cursor-pointer block';
+        link.innerHTML = '<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image:url(\'' + getCategoryImage(cat) + '\')"></div>' +
+          '<div class="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors"></div>' +
+          '<div class="absolute bottom-0 left-0 p-4 sm:p-6"><h3 class="text-white text-lg sm:text-xl font-bold">' + escapeHtml(cat) + '</h3></div>';
+        categoriesGrid.appendChild(link);
+      });
+
+      var trending = document.getElementById('trending-products');
+      var products = searchProducts('', { sort: 'newest' }).slice(0, 4);
+
+      if (products.length === 0) {
+        trending.innerHTML = renderEmptyProducts('No products yet. Admin can add products from the dashboard.');
+      } else {
+        trending.innerHTML = products.map(renderProductCard).join('');
+        bindProductActions(trending);
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | RetailStore</title>
+  <meta name="description" content="View product details at RetailStore.">
+  <link rel="canonical" href="https://retailstore.com/product-details.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = { darkMode: "class", theme: { extend: { colors: { primary: "#137fec", "background-light": "#f6f7f8", "background-dark": "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } } };
+  </script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="flex flex-col min-h-screen">
+    <div id="site-header"></div>
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+      <nav aria-label="Breadcrumb" class="flex mb-6 text-sm text-slate-500">
+        <ol class="flex items-center gap-2 flex-wrap">
+          <li><a href="index.html" class="hover:text-primary">Home</a></li>
+          <li><span class="material-symbols-outlined text-xs">chevron_right</span></li>
+          <li><a href="products.html" class="hover:text-primary">Products</a></li>
+          <li><span class="material-symbols-outlined text-xs">chevron_right</span></li>
+          <li id="breadcrumb-name" aria-current="page" class="text-slate-900 dark:text-white font-medium">Product</li>
+        </ol>
+      </nav>
+      <div id="product-content"></div>
+      <div id="not-found" class="hidden text-center py-16">
+        <span class="material-symbols-outlined text-6xl text-gray-300 mb-4">error</span>
+        <h1 class="text-2xl font-bold mb-2">Product Not Found</h1>
+        <p class="text-gray-500 mb-6">The product you are looking for does not exist.</p>
+        <a href="products.html"
+          class="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:bg-primary/90">Browse Products</a>
+      </div>
+      <section id="related-section" class="mt-16 hidden" aria-labelledby="related-heading">
+        <h2 id="related-heading" class="text-2xl font-bold mb-6">Related Products</h2>
+        <div id="related-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+    </main>
+    <div id="site-footer"></div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      injectSeo('product-details');
+      initLayout('products');
+
+      var productId = getQueryParam('id');
+      var product = productId ? getProductById(productId) : null;
+
+      if (!product) {
+        document.getElementById('product-content').classList.add('hidden');
+        document.getElementById('not-found').classList.remove('hidden');
+        return;
+      }
+
+      document.title = product.name + ' | RetailStore';
+      document.getElementById('breadcrumb-name').textContent = product.name;
+      injectProductSchema(product);
+
+      var isFav = isFavorite(product.id);
+      var inStock = product.stock > 0;
+      var imageSrc = getProductImage(product);
+      var favBtnClass = '';
+
+      if (isFav) {
+        favBtnClass = 'text-red-500';
+      }
+
+      document.getElementById('product-content').innerHTML =
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">' +
+        '<div class="aspect-square rounded-xl overflow-hidden bg-white dark:bg-[#1a242f] border border-slate-200 dark:border-slate-800">' +
+        '<img src="' + imageSrc + '" alt="' + escapeHtml(product.name) + '" class="w-full h-full object-cover" loading="lazy" width="600" height="600">' +
+        '</div>' +
+        '<div>' +
+        '<span class="text-sm text-primary font-semibold uppercase tracking-wide">' + escapeHtml(product.category) + '</span>' +
+        '<h1 class="text-3xl sm:text-4xl font-bold mt-2 mb-4">' + escapeHtml(product.name) + '</h1>' +
+        '<div class="flex items-center gap-2 mb-4"><div class="flex text-yellow-400">' + renderStars(product.rating) + '</div>' +
+        '<span class="text-sm text-gray-500">(' + product.reviews + ' reviews)</span></div>' +
+        '<p class="text-3xl font-bold text-primary mb-6">' + formatPrice(product.price) + '</p>' +
+        '<p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-6">' + escapeHtml(product.description || 'No description available.') + '</p>' +
+        '<p class="text-sm mb-6 ' + (inStock ? 'text-green-600' : 'text-red-500') + '">' + (inStock ? 'In Stock (' + product.stock + ' available)' : 'Out of Stock') + '</p>' +
+        '<div class="flex flex-wrap items-center gap-4 mb-6">' +
+        '<label for="qty" class="sr-only">Quantity</label>' +
+        '<input type="number" id="qty" min="1" max="' + product.stock + '" value="1" class="w-20 rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-center" ' + (inStock ? '' : 'disabled') + '>' +
+        '<button id="add-cart-btn" class="flex-1 sm:flex-none bg-primary text-white px-8 py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-50" ' + (inStock ? '' : 'disabled') + '>Add to Cart</button>' +
+        '<button id="fav-btn" class="p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 ' + favBtnClass + '" aria-label="Toggle favorite">' +
+        '<span class="material-symbols-outlined">favorite</span></button>' +
+        '</div></div></div>';
+
+      document.getElementById('add-cart-btn').addEventListener('click', function () {
+        var qty = parseInt(document.getElementById('qty').value) || 1;
+        addToCart(product.id, qty);
+      });
+
+      document.getElementById('fav-btn').addEventListener('click', function () {
+        toggleFavorite(product.id);
+        document.getElementById('fav-btn').classList.toggle('text-red-500');
+      });
+
+      var related = searchProducts('', { category: product.category }).filter(function (p) { return p.id !== product.id; }).slice(0, 4);
+      if (related.length > 0) {
+        document.getElementById('related-section').classList.remove('hidden');
+        var relatedEl = document.getElementById('related-products');
+        relatedEl.innerHTML = related.map(renderProductCard).join('');
+        bindProductActions(relatedEl);
+      }
+    });
+  </script>
+</body>
+
+</html>

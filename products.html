@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | RetailStore</title>
+  <meta name="description" content="Browse our full catalog of products at RetailStore.">
+  <link rel="canonical" href="https://retailstore.com/products.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = { darkMode: "class", theme: { extend: { colors: { primary: "#137fec", "background-light": "#f6f7f8", "background-dark": "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } } };
+  </script>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="relative flex min-h-screen flex-col">
+    <div id="site-header"></div>
+    <main id="main-content" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-grow">
+      <nav aria-label="Breadcrumb" class="flex mb-6 text-sm text-slate-500">
+        <ol class="flex items-center gap-2">
+          <li><a href="index.html" class="hover:text-primary">Home</a></li>
+          <li><span class="material-symbols-outlined text-xs">chevron_right</span></li>
+          <li aria-current="page" class="text-slate-900 dark:text-white font-medium">Products</li>
+        </ol>
+      </nav>
+      <div class="flex flex-col lg:flex-row gap-8">
+        <aside class="w-full lg:w-64 shrink-0" aria-label="Filters">
+          <div
+            class="bg-white dark:bg-[#1a242f] rounded-xl p-6 border border-slate-200 dark:border-slate-800 sticky top-24">
+            <h2 class="font-bold text-lg mb-4">Filters</h2>
+            <div class="mb-4">
+              <label for="filter-category" class="block text-sm font-medium mb-2">Category</label>
+              <select id="filter-category"
+                class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label for="filter-min-price" class="block text-sm font-medium mb-2">Min Price ($)</label>
+              <input type="number" id="filter-min-price" min="0"
+                class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm"
+                placeholder="0">
+            </div>
+            <div class="mb-4">
+              <label for="filter-max-price" class="block text-sm font-medium mb-2">Max Price ($)</label>
+              <input type="number" id="filter-max-price" min="0"
+                class="w-full rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm"
+                placeholder="1000">
+            </div>
+            <button id="apply-filters"
+              class="w-full bg-primary text-white py-2 rounded-lg font-semibold text-sm hover:bg-primary/90 transition-colors">Apply
+              Filters</button>
+            <button id="clear-filters"
+              class="w-full mt-2 text-sm text-gray-500 hover:text-primary transition-colors">Clear All</button>
+          </div>
+        </aside>
+        <div class="flex-1">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h1 class="text-3xl font-bold">All Products</h1>
+              <p id="results-count" class="text-slate-500 mt-1">Loading...</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label for="sort-select" class="text-sm font-medium sr-only">Sort by</label>
+              <select id="sort-select"
+                class="rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm py-2">
+                <option value="newest">Newest</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name">Name A-Z</option>
+              </select>
+            </div>
+          </div>
+          <form id="products-search" class="mb-6" role="search">
+            <div class="relative">
+              <span
+                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+              <input id="search-input" type="search"
+                class="w-full pl-10 pr-4 py-2.5 rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary"
+                placeholder="Search products..." aria-label="Search products">
+            </div>
+          </form>
+          <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+          <div id="pagination" class="flex justify-center gap-2 mt-8"></div>
+        </div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      injectSeo('products');
+      injectWebPageSchema('Products', 'Browse all products at RetailStore.');
+      initLayout('products');
+
+      var currentPage = 1;
+      var perPage = 9;
+
+      var categorySelect = document.getElementById('filter-category');
+      CATEGORIES.forEach(function (cat) {
+        var opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        categorySelect.appendChild(opt);
+      });
+
+      var urlCategory = getQueryParam('category');
+      var urlQuery = getQueryParam('q');
+      if (urlCategory) categorySelect.value = urlCategory;
+      if (urlQuery) document.getElementById('search-input').value = urlQuery;
+
+      function getFilters() {
+        return {
+          category: categorySelect.value,
+          minPrice: parseFloat(document.getElementById('filter-min-price').value) || null,
+          maxPrice: parseFloat(document.getElementById('filter-max-price').value) || null,
+          sort: document.getElementById('sort-select').value
+        };
+      }
+
+      function renderProducts() {
+        var query = document.getElementById('search-input').value.trim();
+        var filters = getFilters();
+        var allProducts = searchProducts(query, filters);
+        var totalPages = Math.ceil(allProducts.length / perPage) || 1;
+
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        var start = (currentPage - 1) * perPage;
+        var pageProducts = allProducts.slice(start, start + perPage);
+        var grid = document.getElementById('products-grid');
+
+        document.getElementById('results-count').textContent = allProducts.length + ' product' + (allProducts.length !== 1 ? 's' : '') + ' found';
+
+        if (pageProducts.length === 0) {
+          grid.innerHTML = renderEmptyProducts();
+        } else {
+          grid.innerHTML = pageProducts.map(renderProductCard).join('');
+          bindProductActions(grid);
+        }
+
+        var pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+        if (totalPages > 1) {
+          for (var i = 1; i <= totalPages; i++) {
+            var btn = document.createElement('button');
+            btn.textContent = i;
+            btn.className = 'px-3 py-1 rounded-lg text-sm font-medium ' + (i === currentPage ? 'bg-primary text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-primary/10');
+            btn.addEventListener('click', (function (page) {
+              return function () { currentPage = page; renderProducts(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+            })(i));
+            pagination.appendChild(btn);
+          }
+        }
+      }
+
+      document.getElementById('apply-filters').addEventListener('click', function () { currentPage = 1; renderProducts(); });
+      document.getElementById('clear-filters').addEventListener('click', function () {
+        categorySelect.value = 'all';
+        document.getElementById('filter-min-price').value = '';
+        document.getElementById('filter-max-price').value = '';
+        document.getElementById('search-input').value = '';
+        currentPage = 1;
+        renderProducts();
+      });
+      document.getElementById('sort-select').addEventListener('change', function () {
+        currentPage = 1;
+        renderProducts();
+      });
+
+      document.getElementById('products-search').addEventListener('submit', function (event) {
+        event.preventDefault();
+        currentPage = 1;
+        renderProducts();
+      });
+
+      var searchTimer = null;
+      document.getElementById('search-input').addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          currentPage = 1;
+          renderProducts();
+        }, 300);
+      });
+
+      renderProducts();
+    });
+  </script>
+</body>
+
+</html>

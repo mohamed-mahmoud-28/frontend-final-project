@@ -1,0 +1,134 @@
+/* ===========================
+   Global Styles
+   Base styles and small helpers not covered by Tailwind
+=========================== */
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.filled-icon {
+  font-variation-settings: 'FILL' 1;
+}
+
+/* ===========================
+   Page Loader
+   Simple spinner shown while a page is loading
+=========================== */
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f6f7f8;
+  transition: opacity 0.3s ease;
+}
+
+.page-loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #137fec;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===========================
+   Text Truncation
+   Limits long product titles to one or two lines
+=========================== */
+
+.line-clamp-1 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ===========================
+   Accessibility
+   Focus styles and skip link for keyboard users
+=========================== */
+
+:focus-visible {
+  outline: 2px solid #137fec;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  z-index: 10000;
+  padding: 0.5rem 1rem;
+  background: #137fec;
+  color: white;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* ===========================
+   Image Upload Zone
+   Fade-in animation for selected image previews
+=========================== */
+
+@keyframes imageFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.image-fade-in {
+  animation: imageFadeIn 0.3s ease;
+}
+
+/* ===========================
+   Upload Dropzone
+   Shared styles for image upload areas
+=========================== */
+
+.upload-dropzone:hover {
+  transform: translateY(-1px);
+}
+
+.upload-dropzone:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
