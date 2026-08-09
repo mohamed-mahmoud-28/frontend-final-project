@@ -260,14 +260,8 @@ async function apiLogin(email, password, remember) {
     return { success: false, message: 'Email and password are required.' };
   }
 
-  const normalized = email.trim();
-  const localResult = login(email, password, remember);
-
-  if (localResult.success) {
-    return localResult;
-  }
-
-  const user = await apiFindUserByEmail(normalized);
+  const query = email.trim();
+  const user = await apiFindUserByEmail(query);
   if (!user) {
     return { success: false, message: 'Invalid email or password.' };
   }
@@ -281,9 +275,25 @@ async function apiLogin(email, password, remember) {
       }
     });
 
-    const apiUser = normalizeApiUser(response);
-    setSession(apiUser, remember, response.accessToken || null);
-    saveApiSession({ token: response.accessToken || null, user: apiUser });
+    const apiUser = normalizeApiUser(Object.assign({}, user, response));
+    const sessionToken = response.accessToken || null;
+
+    const users = getUsers();
+    const localUserIndex = users.findIndex(function (existing) {
+      return String(existing.id) === String(apiUser.id) || existing.email.toLowerCase() === apiUser.email.toLowerCase();
+    });
+
+    const localUser = Object.assign({}, apiUser, { password: password });
+
+    if (localUserIndex > -1) {
+      users[localUserIndex] = localUser;
+    } else {
+      users.push(localUser);
+    }
+
+    saveUsers(users);
+    setSession(apiUser, remember, sessionToken);
+    saveApiSession({ token: sessionToken, user: apiUser });
 
     return {
       success: true,
@@ -326,10 +336,29 @@ async function apiRegister(name, email, password) {
     });
 
     const apiUser = normalizeApiUser(response);
-    setSession(apiUser, false, null);
-    saveApiSession({ token: null, user: apiUser });
 
-    return { success: true, message: 'Account created successfully!', user: apiUser };
+    let sessionToken = null;
+    let loggedInUser = apiUser;
+
+    try {
+      const authResponse = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: {
+          username: response.username || username,
+          password: password
+        }
+      });
+
+      sessionToken = authResponse.accessToken || null;
+      loggedInUser = normalizeApiUser(Object.assign({}, response, authResponse));
+    } catch (authError) {
+      console.warn('Auto-login after registration failed:', authError);
+    }
+
+    setSession(loggedInUser, false, sessionToken);
+    saveApiSession({ token: sessionToken, user: loggedInUser });
+
+    return { success: true, message: 'Account created successfully!', user: loggedInUser };
   } catch (error) {
     return { success: false, message: 'Registration failed. Please try again.' };
   }

@@ -158,18 +158,34 @@ async function register(name, email, password) {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       password: password,
-      role: 'user',
+      role: apiResponse.role || 'user',
       status: 'active',
       phone: '',
       address: '',
       avatar: apiResponse.image || '',
       createdAt: new Date().toISOString(),
-      lastLogin: null
+      lastLogin: new Date().toISOString()
     };
 
     users.push(newUser);
     saveUsers(users);
-    setSession(newUser, false, null);
+
+    let sessionToken = null;
+    try {
+      const authResponse = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: {
+          username: apiResponse.username || newUser.email.split('@')[0],
+          password: password
+        }
+      });
+      sessionToken = authResponse.accessToken || null;
+    } catch (authError) {
+      console.warn('Registration succeeded but auto-login failed.', authError);
+    }
+
+    setSession(newUser, false, sessionToken);
+    saveApiSession({ token: sessionToken, user: newUser });
 
     return { success: true, message: 'Account created successfully!', user: newUser };
   } catch (error) {
@@ -208,52 +224,7 @@ async function login(email, password, remember) {
     return { success: true, message: 'Welcome back, ' + foundUser.name + '!', user: foundUser };
   }
 
-  try {
-    const apiUser = await apiFindUserByEmail(email);
-    if (!apiUser) {
-      return { success: false, message: 'Invalid email or password.' };
-    }
-
-    const authResponse = await apiFetch('/auth/login', {
-      method: 'POST',
-      body: {
-        username: apiUser.username,
-        password: password
-      }
-    });
-
-    const normalized = normalizeUser({
-      id: String(authResponse.id || apiUser.id),
-      name: (authResponse.firstName || apiUser.firstName || apiUser.username || '') + ' ' + (authResponse.lastName || apiUser.lastName || ''),
-      email: authResponse.email || apiUser.email,
-      role: apiUser.role || 'user',
-      status: 'active',
-      phone: authResponse.phone || apiUser.phone || '',
-      address: formatApiAddress(authResponse.address || apiUser.address),
-      avatar: authResponse.image || apiUser.image || '',
-      createdAt: authResponse.birthDate ? new Date(authResponse.birthDate).toISOString() : new Date().toISOString(),
-      lastLogin: new Date().toISOString(),
-      password: password
-    });
-
-    const localUserIndex = users.findIndex(function (user) {
-      return String(user.id) === String(normalized.id) || user.email.toLowerCase() === normalized.email.toLowerCase();
-    });
-
-    if (localUserIndex > -1) {
-      users[localUserIndex] = normalized;
-    } else {
-      users.push(normalized);
-    }
-
-    saveUsers(users);
-    setSession(normalized, remember, authResponse.accessToken || null);
-
-    return { success: true, message: 'Welcome back, ' + normalized.name.split(' ')[0] + '!', user: normalized };
-  } catch (error) {
-    console.error('API login failed:', error);
-    return { success: false, message: 'Invalid email or password.' };
-  }
+  return await apiLogin(email, password, remember);
 }
 
 function logout() {

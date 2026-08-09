@@ -92,7 +92,7 @@
         return;
       }
 
-      document.getElementById('register-form').addEventListener('submit', function (e) {
+      document.getElementById('register-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         var name = document.getElementById('name').value.trim();
         var email = document.getElementById('email').value.trim();
