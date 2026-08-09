@@ -7,7 +7,7 @@ function getSession() {
   return getData(STORAGE_KEYS.session);
 }
 
-function setSession(user, remember) {
+function setSession(user, remember, token) {
   let expiresAt = Date.now() + 24 * 60 * 60 * 1000;
 
   if (remember) {
@@ -19,6 +19,7 @@ function setSession(user, remember) {
     email: user.email,
     role: user.role,
     name: user.name,
+    token: token || null,
     expiresAt: expiresAt
   };
 
@@ -120,7 +121,7 @@ function isLastAdmin(userId) {
   return getAdminCount() <= 1;
 }
 
-function register(name, email, password) {
+async function register(name, email, password) {
   if (!name || !email || !password) {
     return { success: false, message: 'All fields are required.' };
   }
@@ -134,41 +135,50 @@ function register(name, email, password) {
   }
 
   const users = getUsers();
-  let emailExists = false;
-
   for (let i = 0; i < users.length; i++) {
     if (users[i].email.toLowerCase() === email.toLowerCase()) {
-      emailExists = true;
-      break;
+      return { success: false, message: 'An account with this email already exists.' };
     }
   }
 
-  if (emailExists) {
-    return { success: false, message: 'An account with this email already exists.' };
+  try {
+    const apiResponse = await apiFetch('/users/add', {
+      method: 'POST',
+      body: {
+        firstName: name.trim().split(/\s+/)[0] || '',
+        lastName: name.trim().split(/\s+/).slice(1).join(' ') || '',
+        username: generateId().slice(0, 10),
+        email: email.trim().toLowerCase(),
+        password: password
+      }
+    });
+
+    const newUser = {
+      id: String(apiResponse.id || generateId()),
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password: password,
+      role: 'user',
+      status: 'active',
+      phone: '',
+      address: '',
+      avatar: apiResponse.image || '',
+      createdAt: new Date().toISOString(),
+      lastLogin: null
+    };
+
+    users.push(newUser);
+    saveUsers(users);
+    setSession(newUser, false, null);
+
+    return { success: true, message: 'Account created successfully!', user: newUser };
+  } catch (error) {
+    console.error('Register API failed:', error);
+    return { success: false, message: 'Registration failed. Please try again.' };
   }
-
-  const newUser = {
-    id: generateId(),
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    password: password,
-    role: 'user',
-    status: 'active',
-    phone: '',
-    address: '',
-    avatar: '',
-    createdAt: new Date().toISOString(),
-    lastLogin: null
-  };
-
-  users.push(newUser);
-  saveUsers(users);
-  setSession(newUser, false);
-
-  return { success: true, message: 'Account created successfully!', user: newUser };
 }
 
-function login(email, password, remember) {
+async function login(email, password, remember) {
   if (!email || !password) {
     return { success: false, message: 'Email and password are required.' };
   }
@@ -186,24 +196,69 @@ function login(email, password, remember) {
     }
   }
 
-  if (!foundUser) {
+  if (foundUser) {
+    if (foundUser.status === 'blocked') {
+      return { success: false, message: 'Your account has been blocked. Contact support.' };
+    }
+
+    foundUser.lastLogin = new Date().toISOString();
+    users[userIndex] = foundUser;
+    saveUsers(users);
+    setSession(foundUser, remember, null);
+    return { success: true, message: 'Welcome back, ' + foundUser.name + '!', user: foundUser };
+  }
+
+  try {
+    const apiUser = await apiFindUserByEmail(email);
+    if (!apiUser) {
+      return { success: false, message: 'Invalid email or password.' };
+    }
+
+    const authResponse = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: {
+        username: apiUser.username,
+        password: password
+      }
+    });
+
+    const normalized = normalizeUser({
+      id: String(authResponse.id || apiUser.id),
+      name: (authResponse.firstName || apiUser.firstName || apiUser.username || '') + ' ' + (authResponse.lastName || apiUser.lastName || ''),
+      email: authResponse.email || apiUser.email,
+      role: apiUser.role || 'user',
+      status: 'active',
+      phone: authResponse.phone || apiUser.phone || '',
+      address: formatApiAddress(authResponse.address || apiUser.address),
+      avatar: authResponse.image || apiUser.image || '',
+      createdAt: authResponse.birthDate ? new Date(authResponse.birthDate).toISOString() : new Date().toISOString(),
+      lastLogin: new Date().toISOString(),
+      password: password
+    });
+
+    const localUserIndex = users.findIndex(function (user) {
+      return String(user.id) === String(normalized.id) || user.email.toLowerCase() === normalized.email.toLowerCase();
+    });
+
+    if (localUserIndex > -1) {
+      users[localUserIndex] = normalized;
+    } else {
+      users.push(normalized);
+    }
+
+    saveUsers(users);
+    setSession(normalized, remember, authResponse.accessToken || null);
+
+    return { success: true, message: 'Welcome back, ' + normalized.name.split(' ')[0] + '!', user: normalized };
+  } catch (error) {
+    console.error('API login failed:', error);
     return { success: false, message: 'Invalid email or password.' };
   }
-
-  if (foundUser.status === 'blocked') {
-    return { success: false, message: 'Your account has been blocked. Contact support.' };
-  }
-
-  foundUser.lastLogin = new Date().toISOString();
-  users[userIndex] = foundUser;
-  saveUsers(users);
-
-  setSession(foundUser, remember);
-  return { success: true, message: 'Welcome back, ' + foundUser.name + '!', user: foundUser };
 }
 
 function logout() {
   clearSession();
+  clearApiSession();
   showToast('You have been logged out.', 'info');
   window.location.href = 'index.html';
 }

@@ -118,6 +118,7 @@
   <script src="js/utils.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/toast.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
@@ -128,11 +129,12 @@
        Loads category cards and trending products
     =========================== */
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
       injectSeo('home');
       injectOrganizationSchema();
       injectWebPageSchema('RetailStore Home', 'Modern e-commerce store for electronics, fashion, and more.');
       initLayout('home');
+      await ensureProductsLoaded();
 
       var categoriesGrid = document.getElementById('categories-grid');
       CATEGORIES.forEach(function (cat) {

@@ -5,14 +5,32 @@
 
 function getProductById(id) {
   const products = getProducts();
+  const normalizedId = String(id);
 
   for (let i = 0; i < products.length; i++) {
-    if (products[i].id === id) {
+    if (String(products[i].id) === normalizedId) {
       return products[i];
     }
   }
 
   return null;
+}
+
+async function ensureProductsLoaded() {
+  let products = getProducts();
+
+  if (products && products.length > 0) {
+    return products;
+  }
+
+  try {
+    const apiProducts = await loadApiProducts();
+    saveProducts(apiProducts);
+    return apiProducts;
+  } catch (error) {
+    console.error('Failed to load products from API.', error);
+    return products;
+  }
 }
 
 function addProduct(data) {

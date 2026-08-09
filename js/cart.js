@@ -124,7 +124,7 @@ function getCartCount() {
    Creates orders from cart items and updates product stock
 =========================== */
 
-function checkout(userId) {
+async function checkout(userId) {
   const cart = getCart();
 
   if (cart.length === 0) {
@@ -182,6 +182,12 @@ function checkout(userId) {
   const orders = getOrders();
   orders.push(order);
   saveOrders(orders);
+
+  try {
+    await apiCreateCart(userId, cart);
+  } catch (error) {
+    console.warn('Unable to sync cart to remote API.', error);
+  }
 
   saveCart([]);
   updateCartBadge();
